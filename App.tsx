@@ -13,17 +13,15 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "./components/ui/sidebar"
-import { 
-  BookOpen, 
-  // FolderOpen, 
-  Mail, 
+import {
+  BookOpen,
+  // FolderOpen,
   FileText,
   Github,
   Linkedin
 } from "lucide-react"
 import { BlogSection } from "./components/BlogSection"
 // import { ProjectsSection } from "./components/ProjectsSection"
-import { ContactSection } from "./components/ContactSection"
 import { StoriesSection } from "./components/StoriesSection"
 // import { BookshelfSection } from "./components/BookshelfSection"
 import { Button } from "./components/ui/button"
@@ -55,12 +53,6 @@ const navigation = [
   //   icon: Library,
   //   component: BookshelfSection
   // },
-  {
-    id: "contact",
-    title: "Contact",
-    icon: Mail,
-    component: ContactSection
-  }
 ]
 
 const socialLinks = [
@@ -174,7 +166,6 @@ export default function App() {
                 <Route path="/stories/:slug" element={<StoriesSection />} />
                 {/* <Route path="/projects" element={<ProjectsSection />} /> */}
                 {/* <Route path="/bookshelf" element={<BookshelfSection />} /> */}
-                <Route path="/contact" element={<ContactSection />} />
               </Routes>
             </div>
           ) : (
@@ -188,7 +179,6 @@ export default function App() {
                 <Route path="/stories/:slug" element={<StoriesSection />} />
                 {/* <Route path="/projects" element={<ProjectsSection />} /> */}
                 {/* <Route path="/bookshelf" element={<BookshelfSection />} /> */}
-                <Route path="/contact" element={<ContactSection />} />
               </Routes>
             </div>
           )}
