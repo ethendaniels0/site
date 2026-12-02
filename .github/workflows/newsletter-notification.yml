@@ -1,13 +1,14 @@
 name: Send Newsletter Notification
 
-# Triggers when markdown files are pushed to main branch
-# Note: Only NEWLY ADDED posts trigger emails, not edits or deletions
+# Runs only when you start it by hand: nothing is emailed on push.
+# GitHub -> Actions -> "Send Newsletter Notification" -> Run workflow, then type the post's file path.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'content/blog/*.md'
-      - 'content/stories/*.md'
+  workflow_dispatch:
+    inputs:
+      post:
+        description: 'Post to announce, e.g. content/blog/ai-trend.md'
+        required: true
+        type: string
 
 env:
   # IMPORTANT: Update this to your actual domain!
@@ -22,28 +23,19 @@ jobs:
     
     steps:
       - uses: actions/checkout@v3
-        with:
-          fetch-depth: 2
-      
-      - name: Check for new posts
+
+      - name: Find the post
         id: check-posts
+        env:
+          POST: ${{ inputs.post }}
         run: |
-          # Get list of ONLY ADDED markdown files (not modified or deleted)
-          NEW_FILES=$(git diff --name-status HEAD^ HEAD | grep '^A' | grep -E 'content/(blog|stories)/.*\.md$' | cut -f2 || true)
-          
-          if [ -z "$NEW_FILES" ]; then
-            echo "No new posts found (only checking for added files, not modifications or deletions)"
-            echo "has_new_posts=false" >> $GITHUB_OUTPUT
-          else
-            echo "New posts found: $NEW_FILES"
-            echo "has_new_posts=true" >> $GITHUB_OUTPUT
-            echo "new_files=$NEW_FILES" >> $GITHUB_OUTPUT
-            
-            # Extract the first new post details
-            FIRST_FILE=$(echo "$NEW_FILES" | head -n1)
-            echo "post_file=$FIRST_FILE" >> $GITHUB_OUTPUT
+          if [[ ! "$POST" =~ ^content/(blog|stories)/[^/]+\.md$ ]] || [ ! -f "$POST" ]; then
+            echo "No published post at '$POST'. Give a path like content/blog/ai-trend.md"
+            exit 1
           fi
-      
+          echo "has_new_posts=true" >> $GITHUB_OUTPUT
+          echo "post_file=$POST" >> $GITHUB_OUTPUT
+
       - name: Parse post metadata
         if: steps.check-posts.outputs.has_new_posts == 'true'
         id: parse-post

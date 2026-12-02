@@ -36,3 +36,6 @@ dist-ssr
 .env
 old
 GITHUB_ACTIONS*
+
+# Drafts stay on this computer: the repo is public
+content/_drafts/
