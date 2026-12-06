@@ -9,7 +9,7 @@
 //   content/_anything/baz.md  -> /baz/           but only in --serve: a leading underscore means draft
 //   anything that isn't .md   -> copied as is (images, hand-written .html, PDFs)
 //   public/*                  -> copied to the site root
-//   {{list blog}} on its own line in any page becomes a dated list of that folder
+//   {{list blog}} on its own line in any page becomes a dated list of that folder ({{list blog nodates}} leaves the dates out)
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -20,7 +20,7 @@ const SITE = {
   title: 'Ethen Daniels',
   url: 'https://ethend.net',
   description: 'Writing and notes by Ethen Daniels.',
-  sections: { blog: 'Essays', stories: 'Stories' }, // folder -> name shown on its index page
+  sections: { blog: 'Essays & Articles', stories: 'Stories' }, // folder -> name shown on its index page
 }
 
 const dev = process.argv.includes('--serve')
@@ -81,19 +81,20 @@ function readPage(file) {
     title: meta.title || slug || SITE.title,
     date: (meta.date || '').slice(0, 10),
     excerpt: meta.excerpt || '',
+    cls: meta.class || '', // frontmatter `class:` is put on <main> so the stylesheet can target one page
     draft,
     body,
     out: name === '404' && !dirs.length ? '404.html' : path.join(url, 'index.html'),
   }
 }
 
-function list(pages, section) {
+function list(pages, section, dates = true) {
   const items = pages
     .filter((p) => p.section === section && p.url !== `/${section}/`)
     .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title))
   if (!items.length) return '<p><i>Nothing here yet.</i></p>'
   const row = (p) =>
-    `<li><time>${p.date}</time><div><a href="${p.url}">${esc(p.title)}</a>${p.draft ? ' <small>(draft)</small>' : ''}` +
+    `<li>${dates ? `<time>${p.date}</time>` : ''}<div><a href="${p.url}">${esc(p.title)}</a>${p.draft ? ' <small>(draft)</small>' : ''}` +
     `${p.excerpt ? `<br><small>${esc(p.excerpt)}</small>` : ''}</div></li>`
   return `<ul class="index">\n${items.map(row).join('\n')}\n</ul>`
 }
@@ -121,7 +122,7 @@ function layout(page, html) {
 <link rel="alternate" type="application/rss+xml" title="${esc(SITE.title)}" href="/feed.xml">
 </head>
 <body>
-${home ? '' : `<nav>${crumbs.join(' / ')}</nav>\n`}<main>
+${home ? '' : `<nav>${crumbs.join(' / ')}</nav>\n`}<main${page.cls ? ` class="${esc(page.cls)}"` : ''}>
 <h1>${esc(page.title)}</h1>
 ${page.date ? `<p class="date"><time datetime="${page.date}">${longDate(page.date)}</time>${page.draft ? ' · draft' : ''}</p>\n` : ''}${html}
 </main>
@@ -179,13 +180,15 @@ function build() {
   }
 
   for (const page of pages) {
-    const body = page.body.replace(/^\{\{\s*list\s+([\w-]+)\s*\}\}[ \t]*$/gm, (_, section) => list(pages, section))
+    const body = page.body.replace(/^\{\{\s*list\s+([\w-]+)(\s+nodates)?\s*\}\}[ \t]*$/gm, (_, section, nodates) => list(pages, section, !nodates))
     write(page.out, layout(page, marked.parse(body)))
   }
 
   for (const f of files.filter((f) => !f.endsWith('.md'))) {
-    const rel = path.relative(SRC, f)
-    if (dev || !rel.split(path.sep).some((part) => part.startsWith('_'))) write(rel, fs.readFileSync(f))
+    // Same rule as pages: a leading-underscore folder means draft, and is left out of the address.
+    const parts = path.relative(SRC, f).split(path.sep)
+    const draft = parts.some((part) => part.startsWith('_'))
+    if (dev || !draft) write(path.join(...parts.filter((part) => !part.startsWith('_'))), fs.readFileSync(f))
   }
 
   write('feed.xml', feed(pages.filter((p) => !p.draft)))

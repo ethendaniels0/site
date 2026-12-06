@@ -8,17 +8,26 @@ title: Ethen Daniels
 document.getElementById('portrait').src = '/portraits/' + (1 + Math.floor(Math.random() * 6)) + '.jpg'
 </script>
 
-I'm an engineer. Professionally, I've been mostly in fluids and mechanical systems. Amateur projects include rocket engines, a sputtering magnetron, whiteboarding software. Currently working on AI CAD at [Ballista Labs](https://ballistalabs.ai).
+I'm an engineer. Professionally, I've mostly worked on fluid and mechanical systems. Amateur projects include rocket engines, a sputtering magnetron, and whiteboarding software. Currently working on AI CAD at [Ballista Labs](https://ballistalabs.ai).
 
 This site is for me to share and explore ideas in the open.
 
-## Essays
+<div class="columns">
+<div>
 
-{{list blog}}
+## Essays & Articles
+
+{{list blog nodates}}
+
+</div>
+<div>
 
 ## Stories
 
-{{list stories}}
+{{list stories nodates}}
+
+</div>
+</div>
 
 ## Elsewhere
 

@@ -26,7 +26,7 @@ slug: custom-url        # optional, defaults to the file name
 ---
 ```
 
-Put `{{list blog}}` on its own line in any page to get a dated list of everything in `content/blog/`. Any folder name works.
+Put `{{list blog}}` on its own line in any page to get a dated list of everything in `content/blog/`. Any folder name works. `{{list blog nodates}}` gives the same list without the dates, as on the front page.
 
 Raw HTML is allowed inside markdown. Files in `content/` that are not markdown (images, PDFs, a hand-written `.html` page) are copied through untouched, so an image can sit next to the post that uses it.
 
