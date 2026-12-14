@@ -12,6 +12,7 @@ npm run build    # writes dist/, which is what Vercel serves
 
 - **A post**: add `content/blog/some-name.md`. It appears at `/blog/some-name/` and in the list on the front page.
 - **A page of any kind**: add `content/whatever.md` and it appears at `/whatever/`. Link to it from `content/index.md` if you want it found. New folders work the same way.
+- **A post with pictures**: give it a folder of its own, e.g. `content/blog/trip/` holding `index.md` (or `trip.md`) and the images. It appears at `/blog/trip/` and can refer to the images by file name alone.
 - **A draft**: put it in `content/_drafts/` (any folder starting with `_`). Drafts show up in `npm run dev` only, and `content/_drafts/` is git-ignored so they never reach the public repo. Move the file out to publish it.
 - **The front page** is `content/index.md`. Edit it like any other page.
 

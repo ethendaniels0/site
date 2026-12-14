@@ -26,6 +26,10 @@ This site is for me to share and explore ideas in the open.
 
 {{list stories nodates}}
 
+## Poems
+
+{{list poems nodates}}
+
 </div>
 </div>
 

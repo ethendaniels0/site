@@ -20,7 +20,7 @@ const SITE = {
   title: 'Ethen Daniels',
   url: 'https://ethend.net',
   description: 'Writing and notes by Ethen Daniels.',
-  sections: { blog: 'Essays & Articles', stories: 'Stories' }, // folder -> name shown on its index page
+  sections: { blog: 'Essays & Articles', stories: 'Stories', poems: 'Poems' }, // folder -> name shown on its index page
 }
 
 const dev = process.argv.includes('--serve')
@@ -73,7 +73,8 @@ function readPage(file) {
     if (meta.title && norm(text).includes(norm(meta.title))) body = body.slice(heading[0].length)
   }
 
-  const slug = name === 'index' ? '' : meta.slug || name
+  // A page in a folder of its own (with its pictures) is index.md or named after the folder: poems/treetop/treetop.md -> /poems/treetop/
+  const slug = name === 'index' || name === dirs.at(-1) ? '' : meta.slug || name
   const url = '/' + [...dirs, slug].filter(Boolean).map((p) => p + '/').join('')
   return {
     url,
@@ -105,6 +106,8 @@ function longDate(iso) {
 }
 
 function layout(page, html) {
+  // <main> carries the page's folder name and any frontmatter `class:`, so the stylesheet can target them (e.g. .poems).
+  const cls = [page.section, page.cls].filter(Boolean).join(' ')
   const home = page.url === '/'
   const crumbs = [`<a href="/">${esc(SITE.title)}</a>`]
   if (page.section && page.url !== `/${page.section}/`) {
@@ -122,7 +125,7 @@ function layout(page, html) {
 <link rel="alternate" type="application/rss+xml" title="${esc(SITE.title)}" href="/feed.xml">
 </head>
 <body>
-${home ? '' : `<nav>${crumbs.join(' / ')}</nav>\n`}<main${page.cls ? ` class="${esc(page.cls)}"` : ''}>
+${home ? '' : `<nav>${crumbs.join(' / ')}</nav>\n`}<main${cls ? ` class="${esc(cls)}"` : ''}>
 <h1>${esc(page.title)}</h1>
 ${page.date ? `<p class="date"><time datetime="${page.date}">${longDate(page.date)}</time>${page.draft ? ' · draft' : ''}</p>\n` : ''}${html}
 </main>
